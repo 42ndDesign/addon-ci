@@ -1,0 +1,35 @@
+name: Self-test
+
+# Checks addon-ci itself: the sample addon passes through the reusable workflow,
+# and the broken one makes the smoke test fail.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  sample:
+    uses: ./.github/workflows/check.yml
+    with:
+      working-directory: fixtures/SampleAddon
+      ci-ref: ${{ github.sha }}
+
+  broken-must-fail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leafo/gh-actions-lua@v11
+        with:
+          luaVersion: "5.1"
+      - uses: leafo/gh-actions-luarocks@v5
+      - run: luarocks install luacheck
+      - name: Lint the smoke test itself
+        run: luacheck smoke
+      - name: Broken addon fails the smoke test
+        run: |
+          if lua smoke/run.lua fixtures/BrokenAddon/BrokenAddon.toc; then
+            echo "::error::the smoke test passed an addon with a runtime error"; exit 1
+          fi
+          echo "Failed as expected."

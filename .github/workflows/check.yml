@@ -1,0 +1,119 @@
+name: Addon check
+
+# Reusable check for a WoW addon repo. Call it from the addon's own workflow:
+#
+#   jobs:
+#     check:
+#       uses: 42ndDesign/addon-ci/.github/workflows/check.yml@v1
+#
+# It runs, in order:
+#   1. luacheck over every tracked .lua file, with the repo's .luacheckrc
+#   2. the generic smoke test: load the TOC's files against a fake client and play
+#      through login, zoning, combat, options panels and every slash command,
+#      once per class
+#   3. the repo's own tests, if `test-command` is set
+on:
+  workflow_call:
+    inputs:
+      toc:
+        description: TOC to smoke-test, relative to working-directory. Default <repo name>.toc, else the first *.toc.
+        type: string
+        default: ""
+      classes:
+        description: Classes to run the smoke test as, space separated.
+        type: string
+        default: "WARRIOR PALADIN HUNTER ROGUE PRIEST SHAMAN MAGE WARLOCK DRUID"
+      smoke-setup:
+        description: Lua file run before the addon loads, to fake more of the client. Default tests/smoke_setup.lua if it exists.
+        type: string
+        default: ""
+      smoke:
+        description: Run the generic smoke test.
+        type: boolean
+        default: true
+      test-command:
+        description: The repo's own tests, e.g. "lua tests/run.lua". Runs with Lua 5.1 and luarocks on PATH.
+        type: string
+        default: ""
+      pip-packages:
+        description: Python packages to install before test-command, e.g. "lupa".
+        type: string
+        default: ""
+      working-directory:
+        description: Folder holding the addon, if not the repo root.
+        type: string
+        default: "."
+      ci-ref:
+        description: addon-ci version for the smoke test files. Keep it the same as the @ref in `uses:`.
+        type: string
+        default: "v1"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the addon-ci smoke test
+        uses: actions/checkout@v4
+        with:
+          repository: 42ndDesign/addon-ci
+          ref: ${{ inputs.ci-ref }}
+          path: .addon-ci
+
+      - name: Set up Lua 5.1 (the WoW client's version)
+        uses: leafo/gh-actions-lua@v11
+        with:
+          luaVersion: "5.1"
+
+      - name: Set up LuaRocks
+        uses: leafo/gh-actions-luarocks@v5
+
+      - name: Install luacheck
+        run: luarocks install luacheck
+
+      - name: Lint (syntax errors, unknown globals, unused variables)
+        run: |
+          if [ ! -f .luacheckrc ]; then
+            echo "::error::No .luacheckrc in ${{ inputs.working-directory }}. Copy the template from 42ndDesign/addon-ci (templates/luacheckrc) and list the WoW API this addon uses."
+            exit 1
+          fi
+          git ls-files -z -- '*.lua' | xargs -0 luacheck
+
+      - name: Smoke test against a fake client
+        if: inputs.smoke
+        env:
+          TOC: ${{ inputs.toc }}
+          CLASSES: ${{ inputs.classes }}
+          SETUP: ${{ inputs.smoke-setup }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          ci="$GITHUB_WORKSPACE/.addon-ci/smoke/run.lua"
+          if [ -z "$TOC" ]; then
+            if [ -f "$REPO_NAME.toc" ]; then TOC="$REPO_NAME.toc"; else TOC=$(ls *.toc | head -n 1); fi
+          fi
+          if [ -z "$SETUP" ] && [ -f tests/smoke_setup.lua ]; then SETUP=tests/smoke_setup.lua; fi
+          echo "Smoke-testing $TOC${SETUP:+ with $SETUP}"
+          for class in $CLASSES; do
+            lua "$ci" "$TOC" "$class" $SETUP
+          done
+
+      - name: Set up Python
+        if: inputs.pip-packages != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python packages
+        if: inputs.pip-packages != ''
+        run: pip install ${{ inputs.pip-packages }}
+
+      - name: Addon's own tests
+        if: inputs.test-command != ''
+        run: ${{ inputs.test-command }}

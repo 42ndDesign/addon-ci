@@ -1,0 +1,6 @@
+## Interface: 16001
+## Title: SampleAddon
+## SavedVariables: SampleAddonDB
+
+Libs\embeds.xml
+Core.lua

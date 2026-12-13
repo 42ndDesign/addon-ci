@@ -1,0 +1,1 @@
+SampleLib = { version = 1 }

@@ -1,0 +1,18 @@
+-- luacheck config for a WoW addon (client Lua 5.1). Copy to .luacheckrc.
+std = "lua51"
+max_line_length = false
+exclude_files = { "Libs", ".addon-ci", ".lua", ".luarocks" }
+
+-- Globals the addon creates: saved variables, slash command names, named frames.
+globals = {
+  "SlashCmdList",
+  -- "MyAddonDB", "SLASH_MYADDON1",
+}
+
+-- WoW API and other addons' globals the addon reads. An unlisted global fails
+-- CI, which is how a typo like UnitIsDeadOrGost gets caught: add each new API
+-- call here as you start using it.
+read_globals = {
+  "C_Timer", "CreateFrame", "GameTooltip", "UIParent", "Settings",
+  "GetTime", "InCombatLockdown", "UnitClass", "wipe",
+}
