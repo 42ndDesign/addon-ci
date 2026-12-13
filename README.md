@@ -13,8 +13,10 @@ fix or a new check here reaches all of them.
    `"help"` and an unknown argument. It runs once per class. Any Lua error fails the build.
 3. **The addon's own tests**, if it sets `test-command`.
 
-The fake client knows the common API (units, timers, frames, Settings, string helpers). Everything else
-is a stub: you can call it (it returns nil), index it, and concatenate it. So the smoke test finds the
+The fake client knows the common API (units, timers, frames, Settings, string helpers, bag and mail
+constants). Any other CamelCase global (`GetFoo`, `C_Bar`) is a stub: you can call it (it returns nil),
+index it, and concatenate it. Any other ALL_CAPS global is nil, as a missing constant or optional addon
+(`CUSTOM_CLASS_COLORS`) is in game. `LibStub` starts nil so embedded libraries load for real. So the smoke test finds the
 addon's own runtime errors, such as a nil field in a slash command or an error on one class's code path.
 It can't tell you the addon *behaves* right in game. For that, write scenario tests (see ForeverTrack's
 `tests/run.lua`) and test in game.

@@ -40,12 +40,16 @@ Stub.__add, Stub.__sub, Stub.__mul, Stub.__div, Stub.__mod, Stub.__unm, Stub.__p
   zero, zero, zero, zero, zero, zero, zero
 Stub.__len = zero
 
--- Unknown capitalized globals (API functions, C_ namespaces, constants) are stubs,
--- except names in W.noStub (saved variables, optional addons the setup leaves out).
-W.noStub = {}
+-- Unknown CamelCase globals (API functions, C_ namespaces) are stubs. Unknown
+-- ALL_CAPS globals are nil: constants and optional addons' globals are usually
+-- tested with `X or fallback` / `if X then`, and in the real client a missing
+-- one is nil. Names in W.noStub are nil too (saved variables, libraries the
+-- addon embeds, optional addons a setup leaves out).
+W.noStub = { LibStub = true }
 setmetatable(_G, {
   __index = function(t, k)
     if not isMethodName(k) or W.noStub[k] then return nil end
+    if k:match("^[%u%d_]+$") then return nil end
     local s = newStub(k)
     rawset(t, k, s)
     return s
@@ -396,6 +400,15 @@ G.HIGHLIGHT_FONT_COLOR = G.CreateColor(1, 1, 1, 1)
 G.RED_FONT_COLOR = G.CreateColor(1, 0.1, 0.1, 1)
 G.GREEN_FONT_COLOR = G.CreateColor(0.1, 1, 0.1, 1)
 G.GRAY_FONT_COLOR = G.CreateColor(0.5, 0.5, 0.5, 1)
+-- Common constants (Classic-era values)
+G.NUM_BAG_SLOTS = 4
+G.NUM_BANKBAGSLOTS = 6
+G.BACKPACK_CONTAINER = 0
+G.BANK_CONTAINER = -1
+G.ATTACHMENTS_MAX_SEND = 12
+G.ATTACHMENTS_MAX_RECEIVE = 16
+G.MAX_PLAYER_LEVEL = 60
+G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
 G.ITEM_QUALITY_COLORS = {}
 for q = 0, 7 do G.ITEM_QUALITY_COLORS[q] = G.CreateColor(1, 1, 1, 1); G.ITEM_QUALITY_COLORS[q].hex = "|cffffffff" end
 
