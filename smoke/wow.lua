@@ -380,6 +380,13 @@ G.UIParent = W.newFrame("Frame", "UIParent")
 G.WorldFrame = W.newFrame("Frame", "WorldFrame")
 G.Minimap = W.newFrame("Minimap", "Minimap")
 G.GameTooltip = W.newFrame("GameTooltip", "GameTooltip")
+-- Chat frames: AddMessage goes to W.printed like print does
+G.DEFAULT_CHAT_FRAME = W.newFrame("ScrollingMessageFrame", "ChatFrame1")
+G.SELECTED_CHAT_FRAME = G.DEFAULT_CHAT_FRAME
+G.UIErrorsFrame = W.newFrame("MessageFrame", "UIErrorsFrame")
+for _, cf in ipairs({ G.DEFAULT_CHAT_FRAME, G.UIErrorsFrame }) do
+  cf.AddMessage = function(_, msg) W.printed[#W.printed + 1] = tostring(msg) end
+end
 G.UISpecialFrames = {}
 G.SlashCmdList = {}
 G.StaticPopupDialogs = {}
@@ -409,6 +416,10 @@ G.ATTACHMENTS_MAX_SEND = 12
 G.ATTACHMENTS_MAX_RECEIVE = 16
 G.MAX_PLAYER_LEVEL = 60
 G.STANDARD_TEXT_FONT = "Fonts\\FRIZQT__.TTF"
+G.ITEM_CONJURED = "Conjured Item"
+G.CHARACTERNAME_SURNAME_SEPARATOR = " "
+G.LE_PARTY_CATEGORY_HOME, G.LE_PARTY_CATEGORY_INSTANCE = 1, 2
+G.SOUNDKIT = W.newStub("SOUNDKIT")
 G.ITEM_QUALITY_COLORS = {}
 for q = 0, 7 do G.ITEM_QUALITY_COLORS[q] = G.CreateColor(1, 1, 1, 1); G.ITEM_QUALITY_COLORS[q].hex = "|cffffffff" end
 
