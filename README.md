@@ -19,6 +19,11 @@ addon's own runtime errors, such as a nil field in a slash command or an error o
 It can't tell you the addon *behaves* right in game. For that, write scenario tests (see ForeverTrack's
 `tests/run.lua`) and test in game.
 
+## Templates
+
+`templates/` holds the standard files for a new addon repo: `check.yml` and `release.yml` (for
+`.github/workflows/`), `luacheckrc` (`.luacheckrc`) and `pkgmeta` (`.pkgmeta`). Replace `MyAddon`.
+
 ## Add it to an addon
 
 1. Copy `templates/check.yml` to `.github/workflows/check.yml`.

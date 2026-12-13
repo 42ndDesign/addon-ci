@@ -1,0 +1,14 @@
+package-as: MyAddon
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - assets
+  - docs
+  - tests
+  - README.md
+  - .github
+  - .gitignore
+  - .luacheckrc
