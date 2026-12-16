@@ -8,6 +8,7 @@ name: Addon check
 #
 # It runs, in order:
 #   1. luacheck over every tracked .lua file, with the repo's .luacheckrc
+#   1b. LuaLS type check against the WoW API annotations, if the repo has a .luarc.json
 #   2. the generic smoke test: load the TOC's files against a fake client and play
 #      through login, zoning, combat, options panels and every slash command,
 #      once per class
@@ -85,6 +86,17 @@ jobs:
             exit 1
           fi
           git ls-files -z -- '*.lua' | xargs -0 luacheck
+
+      - name: Type check (LuaLS + WoW API annotations), if the repo has a .luarc.json
+        env:
+          ADDON_CI_BIN: ${{ runner.temp }}/addon-ci-bin
+        run: |
+          if [ ! -f .luarc.json ]; then
+            echo "No .luarc.json: skipping. To turn it on, copy templates/luarc.json from 42ndDesign/addon-ci."
+            exit 0
+          fi
+          "$GITHUB_WORKSPACE/.addon-ci/scripts/setup-tools.sh" --typecheck
+          PATH="$ADDON_CI_BIN:$PATH" "$GITHUB_WORKSPACE/.addon-ci/scripts/typecheck.sh"
 
       - name: Smoke test against a fake client
         if: inputs.smoke
